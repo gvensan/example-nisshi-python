@@ -1,5 +1,7 @@
 # Kafka Python client with Nisshi
 
+> This demo is adapted from the [nisshi-io/example-kafka-python](https://github.com/nisshi-io/example-kafka-python) example (MIT, Peter Morgan). It adds a replace-the-engine walkthrough (`just demo`) and the local port changes in `compose.yaml`. It targets [Nisshi](https://github.com/nisshi-io/solace-nisshi) 0.8.2.
+
 [Nisshi](https://nisshi.io) is an Apache Kafka®-compatible broker that stores
 its data in PostgreSQL, or in S3 (experimental). This example uses the
 [kafka-python](https://github.com/dpkp/kafka-python) client,
@@ -13,8 +15,8 @@ for easy installation and setup.
 Start off by cloning this repository:
 
 ```shell
-git clone https://github.com/nisshi-io/example-kafka-python.git
-cd example-kafka-python
+git clone https://github.com/gvensan/example-nisshi-python.git
+cd example-nisshi-python
 ```
 
 Copy `example.env` into `.env` so that you have a local working copy:

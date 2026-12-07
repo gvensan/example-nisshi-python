@@ -5,3 +5,6 @@ venvs
 *.egg-info
 *~
 __pycache__/
+
+.DS_Store
+Kafka on PostgreSQL Field Guide.html
