@@ -1,0 +1,7 @@
+.env
+venvs
+.ropeproject
+*.log
+*.egg-info
+*~
+__pycache__/

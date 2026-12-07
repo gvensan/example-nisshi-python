@@ -1,0 +1,30 @@
+{
+  "name": "nisshi-kafka-python",
+  "dockerFile": "Dockerfile",
+  "postStartCommand": "./bin/up",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb",
+    "storage": "32gb"
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "example.py"
+      ]
+    }
+  },
+  "forwardPorts": [
+    9092
+  ],
+  "portsAttributes": {
+    "9092": {
+      "label": "kafka"
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {},
+    "ghcr.io/devcontainers/features/common-utils:2": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  }
+}

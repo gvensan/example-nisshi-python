@@ -1,0 +1,67 @@
+---
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17}
+    environment:
+      PGUSER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - 5432:5432
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: /usr/bin/pg_isready
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    pull_policy: missing
+  minio:
+    # MinIO no longer publishes images. pgsty/silo is a community-maintained
+    # AGPLv3 fork that still does, multi-arch, with mc at /usr/bin/mc and the
+    # MinIO S3 API, including conditional writes.
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio:/data
+    ports:
+      - 9200:9000
+      - 9201:9001
+    environment:
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+    healthcheck:
+      test: timeout 5s bash -c ':> /dev/tcp/127.0.0.1/9000' || exit 1
+      interval: 5s
+      retries: 1
+      start_period: 5s
+      timeout: 5s
+  nisshi:
+    image: ${NISSHI_IMAGE}
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: ${CLUSTER_ID}
+      ADVERTISED_LISTENER_URL: ${ADVERTISED_LISTENER_URL}
+      STORAGE_ENGINE: ${STORAGE_ENGINE}
+      RUST_BACKTRACE: ${RUST_BACKTRACE}
+      RUST_LOG: ${RUST_LOG}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_ENDPOINT: ${AWS_ENDPOINT}
+      AWS_ALLOW_HTTP: ${AWS_ALLOW_HTTP}
+    command: broker
+      --cluster-id ${CLUSTER_ID}
+      --listener-url tcp://[::]:9092
+      --advertised-listener-url ${ADVERTISED_LISTENER_URL}
+      --storage-engine ${STORAGE_ENGINE}
+    ports:
+      - 9093:9092
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db:
+    driver: local
+  minio:
+    driver: local
+  grafana:
+    driver: local
